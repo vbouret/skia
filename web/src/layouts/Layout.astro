@@ -1,0 +1,58 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/barlow-condensed/800-italic.css';
+import '../styles/global.css';
+import SearchBox from '../components/SearchBox';
+import UnitToggle from '../components/UnitToggle';
+import { countryNames, manifest } from '../lib/build';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
+const nav = [
+  ['/', 'Overview'],
+  ['/rankings', 'Rankings'],
+  ['/explore', 'Explore'],
+  ['/steepness', 'Steepness'],
+  ['/lost', 'Lost areas'],
+  ['/compare', 'Compare'],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title} · Skia</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <a class="brand" href="/">Skia</a>
+      <nav aria-label="Main">
+        {nav.map(([href, label]) => (
+          <a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+      <SearchBox client:load countries={countryNames} />
+      <UnitToggle client:load />
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <p>Data as of {manifest.data_date}.</p>
+      <p>
+        {manifest.credit}. Licensed under the{' '}
+        <a href="https://opendatacommons.org/licenses/odbl/">Open Database License</a>.
+      </p>
+    </footer>
+  </body>
+</html>

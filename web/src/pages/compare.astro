@@ -1,0 +1,13 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Compare from '../components/Compare';
+import { countryNames } from '../lib/build';
+---
+
+<Layout title="Compare" description="Two to four ski resorts side by side.">
+  <h1>Compare</h1>
+  <p class="lead">Two to four resorts side by side. The largest value in each row is in bold. “Beats” is the share of resorts worldwide with a smaller value.</p>
+  <Compare client:only="react" countries={countryNames}>
+    <p slot="fallback" class="status">Loading…</p>
+  </Compare>
+</Layout>

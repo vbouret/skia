@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LostMap from '../components/LostMap';
+import { countryNames, lost } from '../lib/build';
+
+const counts: Record<string, { all: number; downhill: number }> = {};
+for (const area of lost) {
+  for (const code of area.countries) {
+    const row = (counts[code] ??= { all: 0, downhill: 0 });
+    row.all += 1;
+    if (area.downhill) row.downhill += 1;
+  }
+}
+const rows = Object.entries(counts).sort((a, b) => b[1].all - a[1].all).slice(0, 10);
+const n = (value: number) => value.toLocaleString('en-US');
+---
+
+<Layout title="Lost ski areas" description="Map of ski areas marked as abandoned.">
+  <h1>Lost ski areas</h1>
+  <LostMap client:only="react" countries={countryNames}>
+    <p slot="fallback" class="status">Loading map…</p>
+  </LostMap>
+  <h2>Most abandoned areas mapped</h2>
+  <table class="compact narrow">
+    <thead>
+      <tr><th scope="col">Country</th><th scope="col" class="num">Abandoned</th><th scope="col" class="num">Downhill</th></tr>
+    </thead>
+    <tbody>
+      {rows.map(([code, row]) => (
+        <tr>
+          <th scope="row"><a href={`/lost?country=${code}`}>{countryNames[code] ?? code}</a></th>
+          <td class="num">{n(row.all)}</td>
+          <td class="num">{n(row.downhill)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</Layout>

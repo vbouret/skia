@@ -1,0 +1,72 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { DifficultyMix, LiftMix } from '../../components/Mix';
+import { CompareButton, KeyFigures } from '../../components/Resort';
+import ResortMap from '../../components/ResortMap';
+import { byKey, countryNames, readArea, resorts } from '../../lib/build';
+import { resortPath, resortSlug } from '../../lib/links';
+
+export function getStaticPaths() {
+  return resorts
+    .filter((r) => r.key && r.name)
+    .map((r) => ({ params: { slug: resortSlug({ key: r.key!, slug: r.slug }) }, props: { id: r.key! } }));
+}
+
+const { id } = Astro.props;
+// The shapes stay out of the page; the map fetches them.
+const { runs, run_areas, lift_lines, ...area } = readArea(id);
+const related = (keys: string[]) =>
+  keys.flatMap((key) => {
+    const resort = byKey.get(key);
+    const path = resort && resortPath(resort);
+    return path ? [{ name: resort.name, path }] : [];
+  });
+const partOf = related(area.part_of);
+const members = related(area.members);
+const websites = area.websites.filter((url) => /^https?:\/\//.test(url));
+const where = area.countries.map((c) => countryNames[c] ?? c).join(', ');
+const liftCounts = Object.fromEntries(Object.entries(area.lift_types).map(([t, v]) => [t, v.count]));
+---
+
+<Layout title={`${area.name}${where && `, ${where}`}`} description={`Vertical drop, altitude, runs and lifts of ${area.name}.`}>
+  <h1>{area.name}</h1>
+  <p class="lead">
+    {area.countries.map((code, i) => (
+      <Fragment>{i > 0 && ', '}<a href={`/country/${code}`}>{countryNames[code] ?? code}</a></Fragment>
+    ))}
+    {websites[0] && <Fragment> · <a href={websites[0]} target="_blank" rel="noreferrer">Website</a></Fragment>}
+    {' · '}<a href={`https://openskimap.org/#13/${area.lat}/${area.lng}`} target="_blank" rel="noreferrer">OpenSkiMap</a>
+  </p>
+  {partOf.length > 0 && (
+    <p>Part of {partOf.map((r, i) => <Fragment>{i > 0 && ', '}<a href={r.path}>{r.name}</a></Fragment>)}.</p>
+  )}
+  {members.length > 0 && (
+    <p>
+      {area.umbrella ? 'Umbrella area. Includes ' : 'Includes '}
+      {members.map((r, i) => <Fragment>{i > 0 && ', '}<a href={r.path}>{r.name}</a></Fragment>)}.
+    </p>
+  )}
+  <CompareButton client:load id={id} />
+  <KeyFigures client:load area={area} countries={countryNames} />
+  <p class="muted small">
+    Run length is what is mapped, and can differ from the figure a resort advertises. Comparisons
+    are with resorts that have a name, at least 1 km of runs and a lift, umbrella areas left out.
+  </p>
+  <ResortMap client:only="react" id={id} lat={area.lat} lng={area.lng}>
+    <p slot="fallback" class="status">Loading map…</p>
+  </ResortMap>
+  <p class="muted small">
+    Runs are drawn in their local colour and lifts as dashed grey lines. Select one for details.
+    {runs.length === 0 && run_areas.length === 0 && ' No runs are mapped here.'}
+  </p>
+  <div class="two">
+    <section>
+      <h2>Difficulty mix</h2>
+      <DifficultyMix client:load mix={area.difficulty_km} convention={area.convention} />
+    </section>
+    <section>
+      <h2>Lifts by type</h2>
+      <LiftMix client:load counts={liftCounts} />
+    </section>
+  </div>
+</Layout>

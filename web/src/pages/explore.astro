@@ -1,0 +1,13 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Explorer from '../components/Explorer';
+import { countryNames } from '../lib/build';
+---
+
+<Layout title="Explore" description="Scatter plot of every ski resort, for finding outliers.">
+  <h1>Explore</h1>
+  <p class="lead">Plot one figure against another and look for the resorts that stand apart.</p>
+  <Explorer client:only="react" countries={countryNames}>
+    <p slot="fallback" class="status">Loading…</p>
+  </Explorer>
+</Layout>

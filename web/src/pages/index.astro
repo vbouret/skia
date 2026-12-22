@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { CountryTable, WorldFigures } from '../components/Overview';
+import WorldMap from '../components/WorldMap';
+import { countries, countryNames } from '../lib/build';
+
+interface Profile {
+  areas: number;
+  run_km: number;
+  lifts: number;
+  coverage: { areas_with_km: number; areas_with_lifts: number };
+}
+const pick = (p: Profile) => ({
+  areas: p.areas,
+  run_km: p.run_km,
+  lifts: p.lifts,
+  areas_with_km: p.coverage.areas_with_km,
+  areas_with_lifts: p.coverage.areas_with_lifts,
+});
+const rows = Object.entries(countries.countries).map(([code, c]) => ({
+  code,
+  name: c.name,
+  ...pick(c),
+}));
+---
+
+<Layout title="The world's ski areas" description="Figures, map and country breakdown of the world's operating downhill ski areas.">
+  <WorldMap client:only="react" countries={countryNames}>
+    <p slot="fallback" class="status">Loading map…</p>
+  </WorldMap>
+  <p class="muted small">Each circle is a ski area, sized by mapped run length. Select one for details.</p>
+  <div class="world-figures">
+    <WorldFigures client:load world={pick(countries.world)} />
+  </div>
+  <h2>By country</h2>
+  <p class="muted">
+    Run lengths are what is mapped, and run slightly low: runs mapped as areas are not counted.
+    An area on a border is listed under each of its countries, while its runs and lifts are
+    split by location.
+  </p>
+  <CountryTable client:load rows={rows} />
+</Layout>

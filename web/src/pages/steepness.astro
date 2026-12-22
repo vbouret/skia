@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Steepness from '../components/Steepness';
+import { countryNames, steepness } from '../lib/build';
+---
+
+<Layout title="Steepness" description="Is a red run in Austria as steep as one in France? Run pitch by grade and country.">
+  <h1>Steepness</h1>
+  <p class="lead">
+    Is a red run in Austria as steep as one in France? Compare the pitch of runs with the same
+    grade across countries.
+  </p>
+  <Steepness client:only="react" rows={steepness} countries={countryNames}>
+    <p slot="fallback" class="status">Loading…</p>
+  </Steepness>
+  <p class="muted small">
+    Pitch is a gradient: 100% is 45°. Runs shorter than 100 m and implausible values are left
+    out, and a country needs at least 30 runs of a grade to appear. “Steepest section” is the
+    median of each run’s maximum pitch.
+  </p>
+</Layout>
