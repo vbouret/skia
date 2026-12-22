@@ -6,10 +6,6 @@ import { countryNames } from '../lib/build';
 
 <Layout title="Rankings" description="Ski resorts ranked by vertical drop, highest point, run length and lift count.">
   <h1>Rankings</h1>
-  <p class="lead">
-    Resorts with a name, at least 1 km of mapped downhill runs and one lift. Select a column to
-    sort.
-  </p>
   <Rankings client:only="react" countries={countryNames}>
     <p slot="fallback" class="status">Loading…</p>
   </Rankings>

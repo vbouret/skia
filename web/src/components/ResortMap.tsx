@@ -6,6 +6,7 @@ import { DIFFICULTIES, RUN_COLORS } from '../lib/difficulty';
 import { useUnits } from '../lib/hooks';
 import { liftLabel } from '../lib/lifts';
 import { clickable, createMap, popupContent } from '../lib/map';
+import { addTerrain } from '../lib/terrain';
 import { format, type Units } from '../lib/units';
 
 const colour = (name: string | null) => RUN_COLORS[name ?? 'grey'] ?? RUN_COLORS.grey!;
@@ -26,12 +27,21 @@ function draw(map: Map, area: Area, units: () => Units) {
   map.addSource('runs', collection(area.runs.map((run, i): Feature => ({
     type: 'Feature',
     geometry: { type: 'LineString', coordinates: run.line },
-    properties: { i, color: colour(run.color) },
+    properties: {
+      i,
+      color: colour(run.color),
+      label: run.name ?? run.ref ?? '',
+      sort: -run.km,
+    },
   }))));
   map.addSource('lifts', collection(area.lift_lines.map((lift, i): Feature => ({
     type: 'Feature',
     geometry: { type: 'LineString', coordinates: lift.line },
-    properties: { i },
+    properties: {
+      i,
+      label: lift.name ?? '',
+      sort: -(lift.length_m ?? 0),
+    },
   }))));
   map.addLayer({
     id: 'surfaces', type: 'fill', source: 'surfaces',
@@ -45,6 +55,46 @@ function draw(map: Map, area: Area, units: () => Units) {
   map.addLayer({
     id: 'lifts', type: 'line', source: 'lifts',
     paint: { 'line-color': '#5f5f5f', 'line-width': 2, 'line-dasharray': [3, 1.5] },
+  });
+  map.addLayer({
+    id: 'runs-labels', type: 'symbol', source: 'runs',
+    filter: ['!=', ['get', 'label'], ''],
+    minzoom: 12,
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': 350,
+      'symbol-sort-key': ['get', 'sort'],
+      'text-field': ['get', 'label'],
+      'text-font': ['Noto Sans Regular'],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 12, 10, 15, 12],
+      'text-max-angle': 45,
+      'text-padding': 4,
+    },
+    paint: {
+      'text-color': ['get', 'color'],
+      'text-halo-color': '#ffffff',
+      'text-halo-width': 1.75,
+    },
+  });
+  map.addLayer({
+    id: 'lifts-labels', type: 'symbol', source: 'lifts',
+    filter: ['!=', ['get', 'label'], ''],
+    minzoom: 12,
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': 350,
+      'symbol-sort-key': ['get', 'sort'],
+      'text-field': ['get', 'label'],
+      'text-font': ['Noto Sans Bold'],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 12, 10.5, 15, 12.5],
+      'text-max-angle': 45,
+      'text-padding': 4,
+    },
+    paint: {
+      'text-color': '#3f3f3f',
+      'text-halo-color': '#ffffff',
+      'text-halo-width': 1.75,
+    },
   });
 
   // A wider invisible line makes thin lines easy to tap.
@@ -107,7 +157,10 @@ export default function ResortMap({ id, lat, lng }: { id: string; lat: number; l
       setFailed(true);
       return;
     }
-    map.on('load', () => draw(map, area, () => unitsRef.current));
+    map.on('load', () => {
+      addTerrain(map);
+      draw(map, area, () => unitsRef.current);
+    });
     return () => map.remove();
   }, [area, lat, lng]);
 

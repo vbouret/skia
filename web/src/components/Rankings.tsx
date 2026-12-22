@@ -4,7 +4,7 @@ import { useIndex, useUnits, useUrlState } from '../lib/hooks';
 import { resortPath } from '../lib/links';
 import { METRICS, type Metric } from '../lib/metrics';
 import { isSize, rank, SIZES, type Size, type SortKey } from '../lib/query';
-import { formatNumber, formatPlain, unitLabel } from '../lib/units';
+import { formatNumber, unitLabel } from '../lib/units';
 
 const COLUMNS: Metric[] = ['vertical_m', 'max_m', 'km', 'lifts'];
 const PAGE = 100;
@@ -35,6 +35,8 @@ export default function Rankings({ countries }: { countries: CountryNames }) {
       .map((code) => [code, countries[code] ?? code] as const)
       .sort((a, b) => a[1].localeCompare(b[1]));
   }, [resorts, countries, country]);
+
+  const total = useMemo(() => (resorts ?? []).filter((r) => r.ranked).length, [resorts]);
 
   if (failed) return <p className="status">The data could not load. Reload the page to try again.</p>;
   if (!resorts) return <p className="status">Loading…</p>;
@@ -97,11 +99,7 @@ export default function Rankings({ countries }: { countries: CountryNames }) {
           Hide umbrella areas
         </label>
       </div>
-      <p className="muted" role="status">
-        {formatPlain(rows.length, units)} resorts
-        {sort !== 'name' &&
-          `, ${formatPlain(withValue, units)} with data for ${METRICS[sort].label.toLowerCase()}`}
-      </p>
+      <p className="muted" role="status">{withValue}/{total}</p>
       <div className="table-scroll">
         <table className="rankings">
           <thead>

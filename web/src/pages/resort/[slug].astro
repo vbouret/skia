@@ -48,17 +48,10 @@ const liftCounts = Object.fromEntries(Object.entries(area.lift_types).map(([t, v
   )}
   <CompareButton client:load id={id} />
   <KeyFigures client:load area={area} countries={countryNames} />
-  <p class="muted small">
-    Run length is what is mapped, and can differ from the figure a resort advertises. Comparisons
-    are with resorts that have a name, at least 1 km of runs and a lift, umbrella areas left out.
-  </p>
   <ResortMap client:only="react" id={id} lat={area.lat} lng={area.lng}>
     <p slot="fallback" class="status">Loading map…</p>
   </ResortMap>
-  <p class="muted small">
-    Runs are drawn in their local colour and lifts as dashed grey lines. Select one for details.
-    {runs.length === 0 && run_areas.length === 0 && ' No runs are mapped here.'}
-  </p>
+  {runs.length === 0 && run_areas.length === 0 && <p class="muted small">No runs are mapped here.</p>}
   <div class="two">
     <section>
       <h2>Difficulty mix</h2>
